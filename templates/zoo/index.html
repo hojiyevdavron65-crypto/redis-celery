@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Hayvonot bog'i</title>
+</head>
+<body>
+  <h1>🦁 Hayvonot bog'i</h1>
+  <div id="natija">Tugmani bosing</div>
+
+  {% for h in hayvonlar %}
+    <div>
+      <span style="font-size:40px">{{ h.emoji }}</span>
+      <b>{{ h.ism }}</b> — {{ h.ovqat }}
+      <span id="holat-{{ h.id }}">{{ h.get_holat_display }}</span>
+      <button onclick="ovqatBer({{ h.id }})">🍖 Ovqat ber</button>
+    </div>
+  {% endfor %}
+
+<script>
+  async function ovqatBer(id) {
+    const natija = document.getElementById('natija');
+    const boshlandi = performance.now();
+
+    // Sekundomer — kutishni ko'z bilan ko'rish uchun
+    const timer = setInterval(() => {
+      natija.textContent = ((performance.now() - boshlandi) / 1000).toFixed(1) + ' s kutilmoqda...';
+    }, 100);
+
+    const javob = await fetch(`/tez/${id}/`).then(r => r.json());
+    clearInterval(timer);
+
+    natija.textContent = javob.ketgan_vaqt + ' s — ' + javob.izoh;
+  }
+
+  // YANGA QO'SHILGAN QISMI:
+  // Har 1 soniyada hayvonlar holatini avtomatik yangilab turadi
+  setInterval(async () => {
+    const { hayvonlar } = await fetch('/holat/').then(r => r.json());
+    hayvonlar.forEach(h => {
+      const holatElement = document.getElementById('holat-' + h.id);
+      if (holatElement) {
+        holatElement.textContent = h.holat_matni;
+      }
+    });
+  }, 1000);
+</script>
+</body>
+</html>
